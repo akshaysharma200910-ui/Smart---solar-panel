@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI Smart Solar Tracker — Futuristic Dashboard</title>
+<style>
+/* --------------------------
+   Futuristic Dark Neon UI
+   Glassmorphism, responsive grid,
+   accessible fonts and sizes.
+   -------------------------- */
+:root{
+  --bg:#071221;
+  --card: rgba(255,255,255,0.03);
+  --glass: rgba(255,255,255,0.04);
+  --accent:#00f5ff;
+  --accent2:#6bffb8;
+  --danger:#ff4d6d;
+  --muted: rgba(255,255,255,0.45);
+  --glass-border: rgba(255,255,255,0.06);
+  --neon-blur: 18px;
+  --shadow: 0 6px 30px rgba(0,0,0,0.6);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --safe-font-size:14px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:
+  radial-gradient(1200px 600px at 10% 10%, rgba(0,245,255,0.04), transparent 6%),
+  linear-gradient(180deg,#061321 0%, #03060a 100%);
+color:#e8f6f7;}
+.app{
+  padding:18px;
+  min-height:100vh;
+  display:flex;
+  gap:18px;
+  align-items:flex-start;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+/* layout */
+.sidebar{
+  width:320px;
+  max-width:calc(100% - 40px);
+  backdrop-filter: blur(8px) saturate(1.1);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  padding:16px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.header{
+  display:flex;gap:12px;align-items:center;justify-content:space-between;
+}
+.title{
+  font-weight:700;font-size:18px;letter-spacing:0.2px;
+  display:flex;flex-direction:column;
+}
+.title small{font-weight:500;color:var(--muted);font-size:12px}
+.connect-btn{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#021117;border:0;padding:10px 14px;border-radius:10px;font-weight:700;
+  cursor:pointer; box-shadow: 0 6px 24px rgba(0,245,255,0.06);
+}
+.status{
+  display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted)
+}
+.status .dot{
+  width:12px;height:12px;border-radius:12px;background:grey;box-shadow:0 0 12px rgba(0,0,0,0.5);
+  border:1px solid rgba(255,255,255,0.06);
+}
+.controls{display:flex;flex-direction:column;gap:8px}
+.small{
+  font-size:12px;color:var(--muted);
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  padding:8px;border-radius:10px;border:1px solid var(--glass-border);
+}
+.row{display:flex;gap:8px;align-items:center}
+.btn{
+  background:transparent;color:var(--accent);border:1px solid rgba(0,245,255,0.08);padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;
+}
+.toggle{
+  display:inline-flex;align-items:center;gap:8px;
+}
+.big-card{
+  flex:1;min-width:520px;max-width:1200px;padding:18px;border-radius:16px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+  border:1px solid var(--glass-border);box-shadow:var(--shadow);
+}
+/* dashboard grid */
+.grid{
+  display:grid;grid-template-columns: 1fr 360px; gap:12px;align-items:start;
+}
+.card{
+  padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--glass-border);
+}
+.kpi-row{display:flex;gap:12px;align-items:center}
+.kpi{
+  flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  border:1px solid rgba(255,255,255,0.02);
+}
+.kpi h3{margin:0;font-size:18px}
+.kpi p{margin:4px 0 0;color:var(--muted);font-size:12px}
+/* canvas graphs */
+.graph{
+  width:100%;height:220px;background:linear-gradient(180deg, rgba(0,0,0,0.1), transparent);
+  border-radius:10px;padding:8px;
+}
+
+/* panel animation */
+.panel-wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.panel-3d{
+  width:300px;height:200px;perspective:900px;
+  display:flex;align-items:center;justify-content:center;
+}
+.panel{
+  width:220px;height:140px;border-radius:10px;background:linear-gradient(180deg,#0b3b3b,#062b2b);
+  transform-style:preserve-3d;box-shadow:0 12px 30px rgba(0,0,0,0.6);position:relative;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;
+  transition:transform 0.12s linear;
+}
+.panel .cells{position:absolute;inset:12px;border-radius:6px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:6px}
+.panel .cells span{display:block;height:10px;border-radius:4px;background:linear-gradient(90deg,#012,#047)}
+.angle-readout{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+.controls .slider{width:100%}
+.footer{
+  margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;
+}
+
+/* tooltip */
+.tooltip{position:relative;display:inline-block}
+.tooltip:hover::after{
+  content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:#021117;color:#bff; padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);
+  font-size:12px;box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+}
+
+/* responsive */
+@media (max-width:1100px){
+  .grid{grid-template-columns:1fr;max-width:100%}
+  .sidebar{width:100%}
+  .big-card{min-width:100%}
+  .panel-3d{display:none}
+}
+/* accessibility focus */
+button:focus, input:focus{outline:2px solid rgba(0,245,255,0.14);outline-offset:2px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="AI Smart Solar Tracker Dashboard">
+  <!-- Sidebar: connection and quick controls -->
+  <aside class="sidebar card" aria-labelledby="sidebar-title">
+    <div class="header">
+      <div class="title" id="sidebar-title">
+        <div>AI Smart Solar Tracker</div>
+        <small>Bluetooth & Sensor-driven Control • Dark / Neon UI</small>
+      </div>
+      <div>
+        <button id="btnConnect" class="connect-btn">Connect</button>
+      </div>
+    </div>
+
+    <div class="status" aria-live="polite">
+      <div class="dot" id="connDot" aria-hidden="true" style="background:grey"></div>
+      <div>
+        <div id="connStatus">Disconnected</div>
+        <div style="font-size:12px;color:var(--muted)" id="devInfo">No device</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="small">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Mode</strong>
+          <div class="toggle">
+            <label class="tooltip" data-tip="Automatic alignment using LDR sensors">
+              <input type="radio" name="mode" id="modeAuto" checked> Auto
+            </label>
+            <label style="margin-left:8px" class="tooltip" data-tip="Manual angle control">
+              <input type="radio" name="mode" id="modeManual"> Manual
+            </label>
+          </div>
+        </div>
+        <div id="autoConfig" style="margin-top:8px;color:var(--muted);font-size:13px">
+          Auto scans every <input id="autoInterval" type="number" min="60" value="300" style="width:70px"> seconds.
+        </div>
+        <div id="manualConfig" style="display:none;margin-top:8px">
+          <input id="angleSlider" type="range" min="0" max="180" step="0.5" value="90" class="slider" aria-label="Manual angle slider">
+          <div style="display:flex;justify-content:space-between;margin-top:6px"><small>0°</small><small id="manualAngleLbl">90°</small><small>180°</small></div>
+          <button id="applyAngleBtn" class="btn" style="margin-top:8px">Send Angle</button>
+        </div>
+      </div>
+
+      <div class="small">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Bluetooth</strong>
+          <div>
+            <button id="btnPair" class="btn">Pair Device</button>
+          </div>
+        </div>
+        <div style="margin-top:8px;color:var(--muted);font-size:13px">
+          <div>Mode: <span id="btMode">SIMULATION</span></div>
+          <div style="margin-top:6px">Auto-reconnect: <input id="autoreconnect" type="checkbox" checked></div>
+        </div>
+      </div>
+
+      <div class="small">
+        <strong>Safety</strong>
+        <div style="margin-top:8px;color:var(--muted);font-size:13px">
+          <div>Servo overload threshold: <input id="servoThreshold" type="number" value="2.0" step="0.1" style="width:80px"> A</div>
+          <div style="margin-top:6px">Battery low threshold: <input id="batThreshold" type="number" value="11.0" step="0.1" style="width:80px"> V</div>
+        </div>
+      </div>
+
+      <div class="small">
+        <strong>Storage</strong>
+        <div style="margin-top:8px;color:var(--muted);font-size:13px">
+          <button id="btnExport" class="btn">Export Logs (CSV)</button>
+          <button id="btnClear" class="btn" style="margin-left:6px">Clear Logs</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <div style="font-size:12px">Status: <span id="lastUpdate">—</span></div>
+      <div style="font-size:12px">Mode: <strong id="uiMode">Auto</strong></div>
+    </div>
+  </aside>
+
+  <!-- Main dashboard -->
+  <main class="big-card">
+    <div class="grid">
+      <!-- left: main analytics and graphs -->
+      <section style="padding-right:12px">
+        <div class="card" aria-live="polite">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h2 style="margin:0">Real-time Solar Analytics</h2>
+              <div style="color:var(--muted);font-size:13px">Live metrics, auto-optimization and logging</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center">
+              <div style="text-align:right">
+                <div style="font-size:12px;color:var(--muted)">Max Power</div>
+                <div id="maxPower" style="font-weight:800;font-size:18px">0 W</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px" class="kpi-row">
+            <div class="kpi">
+              <h3 id="kV">0.00 V</h3>
+              <p>Voltage</p>
+            </div>
+            <div class="kpi">
+              <h3 id="kI">0.00 A</h3>
+              <p>Current</p>
+            </div>
+            <div class="kpi">
+              <h3 id="kP">0.00 W</h3>
+              <p>Power</p>
+            </div>
+            <div class="kpi">
+              <h3 id="kWh">0.00 Wh</h3>
+              <p>Energy (logged)</p>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:12px;align-items:flex-start">
+            <div style="flex:2">
+              <div class="card graph">
+                <canvas id="powerCanvas" width="900" height="260" aria-label="Power graph"></canvas>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button id="btnPause" class="btn">Pause</button>
+                <button id="btnResetView" class="btn">Reset View</button>
+                <div style="margin-left:auto;color:var(--muted);font-size:13px">Graph: <select id="graphRange"><option value="60">Last 60s</option><option value="300">Last 5m</option><option value="3600">Last 1h</option></select></div>
+              </div>
+            </div>
+
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+              <div class="card" style="padding:10px">
+                <strong>Panel</strong>
+                <div class="panel-wrap" style="margin-top:8px">
+                  <div class="panel-3d" aria-hidden="false">
+                    <div id="panel3d" class="panel" role="img" aria-label="Animated solar panel">
+                      <div class="cells" id="cells">
+                        <!-- solar cells visually -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="angle-readout">
+                  Angle: <strong id="panelAngle">0.0°</strong> • Target: <strong id="targetAngle">0.0°</strong>
+                </div>
+              </div>
+
+              <div class="card small" style="padding:10px">
+                <strong>Weather</strong>
+                <div style="margin-top:8px;color:var(--muted)">
+                  <div>Intensity: <span id="weatherIntensity">—</span></div>
+                  <div>Clouds: <span id="weatherCloud">—</span></div>
+                  <div>Temp: <span id="weatherTemp">—</span></div>
+                </div>
+                <div style="margin-top:8px">
+                  <button id="btnFetchWeather" class="btn">Fetch Weather</button>
+                  <input id="zip" placeholder="City name or lat,lon" style="margin-left:8px;padding:6px;border-radius:6px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0">History & Logs</h3>
+          <div style="color:var(--muted);margin-top:6px;font-size:13px">Saved to localStorage — view hourly / daily aggregates</div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <select id="historyRange" aria-label="history range">
+              <option value="60">Last 60s</option>
+              <option value="3600">Last 1 hour</option>
+              <option value="86400">Last 24 hours</option>
+              <option value="604800">Last 7 days</option>
+            </select>
+            <button id="btnShowHist" class="btn">Show</button>
+            <div style="margin-left:auto;color:var(--muted)">Entries: <span id="histCount">0</span></div>
+          </div>
+          <div style="margin-top:12px">
+            <canvas id="histCanvas" width="1200" height="200" class="graph"></canvas>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- right: controls, calculators, alerts -->
+      <aside>
+        <div class="card">
+          <h3 style="margin:0">Auto Efficiency Booster</h3>
+          <div style="color:var(--muted);margin-top:6px;font-size:13px">Continuously searches for angle that maximizes output (small sweeps)</div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <button id="btnStartBoost" class="btn">Start Booster</button>
+            <button id="btnStopBoost" class="btn">Stop</button>
+          </div>
+          <div style="margin-top:8px;color:var(--muted)"><small>Last optimized angle: <span id="bestAngle">—</span></small></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0">Cost & Savings</h3>
+          <div style="color:var(--muted);margin-top:6px;font-size:13px">
+            <div>Rate (₹/kWh): <input id="rate" type="number" value="8.0" step="0.1" style="width:90px"></div>
+            <div style="margin-top:8px">Panel capacity (W): <input id="panelCap" type="number" value="200" step="1" style="width:90px"></div>
+          </div>
+          <div style="margin-top:10px">
+            <div>Daily Energy: <strong id="dailyEnergy">0.00</strong> Wh</div>
+            <div>Monthly savings: <strong id="monthlySavings">₹0.00</strong></div>
+            <div>Annual savings: <strong id="annualSavings">₹0.00</strong></div>
+            <div>Payback (yrs): <strong id="payback">—</strong></div>
+            <div>CO₂ avoided/yr: <strong id="co2">—</strong> kg</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0">Alerts & Safety</h3>
+          <div id="alerts" style="margin-top:8px;color:var(--danger)"></div>
+        </div>
+
+        <div class="card small" style="margin-top:12px">
+          <h4>Onboarding</h4>
+          <ol style="color:var(--muted);font-size:13px">
+            <li>Pair your Bluetooth tracker or use SIMULATE mode.</li>
+            <li>Choose Auto or Manual mode.</li>
+            <li>Start booster to auto-optimize angle.</li>
+            <li>Export logs for reports or competitions.</li>
+          </ol>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ================================
+  AI Smart Solar Tracker - Single File
+  - Bluetooth (Web Bluetooth API) with simulation fallback
+  - Real-time graphs & logging
+  - Auto/manual modes, safety controls
+  - Weather integration (OpenWeatherMap example)
+  - All logic in this file
+  ================================== */
+
+/* ---------- CONFIG & HELPERS ---------- */
+const CONFIG = {
+  BT_SERVICE_UUID: '0000feed-0000-1000-8000-00805f9b34fb', // example, change to your device
+  BT_CHAR_TELEMETRY: '0000beef-0000-1000-8000-00805f9b34fb', // notify char
+  BT_CHAR_COMMAND: '0000c0de-0000-1000-8000-00805f9b34fb', // write char
+  LOG_KEY: 'sst_logs_v1',
+  SET_KEY: 'sst_settings_v1',
+  WEATHER_API_KEY: 'YOUR_OPENWEATHERMAP_API_KEY', // replace with your key or leave blank
+  WEATHER_ENDPOINT: 'https://api.openweathermap.org/data/2.5/weather',
+  SIMULATION: true // will be overridden by user
+};
+
+/* -- DOM shortcuts -- */
+const el = id => document.getElementById(id);
+const fmt = n => (typeof n==='number'?n.toFixed(2):n);
+
+/* ---------- STATE ---------- */
+const state = {
+  connected: false,
+  device: null,
+  server: null,
+  telemetryChar: null,
+  commandChar: null,
+  mode: 'auto',
+  autoInterval: 300, // seconds
+  autoTimer: null,
+  logs: [], // {ts, V, I, P, angle, target, temp, clouds}
+  paused: false,
+  maxPower: 0,
+  bestAngle: null,
+  boosterRunning: false,
+  panelAngle: 90,
+  targetAngle: 90,
+  lastUpdate: null,
+  simulate: true,
+  autoReconnect: true,
+  servoThreshold:2.0,
+  batThreshold:11.0,
+  settings: {}
+};
+
+/* ---------- INIT ---------- */
+function init(){
+  loadSettings();
+  setupUI();
+  setupCells();
+  loadLogs();
+  startSimulationIfNeeded();
+  animatePanelLoop();
+  drawLoop();
+
+  // update last update UI every second
+  setInterval(()=> {
+    el('lastUpdate').textContent = state.lastUpdate ? new Date(state.lastUpdate).toLocaleTimeString() : '—';
+  }, 1000);
+}
+init();
+
+/* ---------- UI wiring ---------- */
+function setupUI(){
+  // Connect button
+  el('btnConnect').addEventListener('click', async ()=>{
+    if(state.connected) {
+      disconnectBT('User disconnect');
+    } else {
+      // open pairing prompt
+      await connectBT();
+    }
+  });
+
+  el('btnPair').addEventListener('click', async ()=>{
+    await connectBT();
+  });
+
+  el('modeAuto').addEventListener('change', ()=>{ setMode('auto'); });
+  el('modeManual').addEventListener('change', ()=>{ setMode('manual'); });
+
+  el('angleSlider').addEventListener('input', (e)=>{
+    el('manualAngleLbl').textContent = e.target.value + '°';
+  });
+
+  el('applyAngleBtn').addEventListener('click', ()=>{
+    const ang = parseFloat(el('angleSlider').value);
+    sendAngleCommand(ang);
+    setManualTarget(ang);
+  });
+
+  el('autoInterval').addEventListener('change', (e)=>{
+    const v = Number(e.target.value);
+    state.autoInterval = v;
+    saveSettings();
+    resetAutoTimer();
+  });
+
+  el('btnPause').addEventListener('click', ()=>{
+    state.paused = !state.paused;
+    el('btnPause').textContent = state.paused ? 'Resume' : 'Pause';
+  });
+
+  el('btnResetView').addEventListener('click', ()=>{ resetGraphView(); });
+
+  el('btnFetchWeather').addEventListener('click', async ()=>{
+    const q = el('zip').value.trim() || 'auto';
+    await fetchWeather(q);
+  });
+
+  el('btnStartBoost').addEventListener('click', startBooster);
+  el('btnStopBoost').addEventListener('click', stopBooster);
+
+  el('btnExport').addEventListener('click', exportCSV);
+  el('btnClear').addEventListener('click', ()=>{ if(confirm('Clear all logs?')) { clearLogs(); }});
+
+  el('graphRange').addEventListener('change', ()=> drawGraph());
+  el('historyRange').addEventListener('change', ()=> { });
+  el('btnShowHist').addEventListener('click', showHistory);
+
+  el('autoreconnect').addEventListener('change', (e)=>{ state.autoReconnect = e.target.checked; saveSettings(); });
+
+  el('servoThreshold').addEventListener('change', (e)=>{
+    state.servoThreshold = Number(e.target.value);
+    saveSettings();
+  });
+  el('batThreshold').addEventListener('change', (e)=>{
+    state.batThreshold = Number(e.target.value);
+    saveSettings();
+  });
+
+  // load settings to UI
+  el('uiMode').textContent = 'Auto';
+  el('btMode').textContent = CONFIG.SIMULATION ? 'SIMULATION' : 'BLUETOOTH';
+  el('autoInterval').value = state.autoInterval;
+  el('servoThreshold').value = state.servoThreshold;
+  el('batThreshold').value = state.batThreshold;
+
+  // initial mode
+  setMode(state.mode);
+}
+
+/* ---------- SETTINGS & STORAGE ---------- */
+function loadSettings(){
+  try{
+    const raw = localStorage.getItem(CONFIG.SET_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      Object.assign(state, s);
+      CONFIG.SIMULATION = state.simulate ?? CONFIG.SIMULATION;
+    } else {
+      // default from html inputs
+      state.simulate = true;
+      state.servoThreshold = Number(el('servoThreshold')?.value || 2.0);
+      state.batThreshold = Number(el('batThreshold')?.value || 11.0);
+    }
+  }catch(e){ console.warn('settings load failed', e); }
+}
+function saveSettings(){
+  try{
+    const toSave = {
+      simulate: state.simulate,
+      autoInterval: state.autoInterval,
+      servoThreshold: state.servoThreshold,
+      batThreshold: state.batThreshold,
+      autoReconnect: state.autoReconnect
+    };
+    localStorage.setItem(CONFIG.SET_KEY, JSON.stringify(toSave));
+  }catch(e){ console.warn('settings save failed', e); }
+}
+
+/* ---------- LOGS ---------- */
+function loadLogs(){
+  try{
+    const raw = localStorage.getItem(CONFIG.LOG_KEY);
+    if(raw) state.logs = JSON.parse(raw);
+    else state.logs = [];
+    updateHistCount();
+  }catch(e){ state.logs = []; }
+}
+function pushLog(entry){
+  state.logs.push(entry);
+  // keep reasonable size (e.g., 7 days @1s = 604800 entries) but let's cap at 200k to be safe
+  if(state.logs.length > 200000) state.logs.shift();
+  localStorage.setItem(CONFIG.LOG_KEY, JSON.stringify(state.logs));
+  updateHistCount();
+}
+function clearLogs(){
+  state.logs = [];
+  localStorage.removeItem(CONFIG.LOG_KEY);
+  updateHistCount();
+  drawGraph();
+  drawHistory();
+}
+function updateHistCount(){ el('histCount').textContent = state.logs.length; }
+function exportCSV(){
+  if(state.logs.length===0){ alert('No logs to export'); return; }
+  const rows = ['ts,voltage_A,current_A,power_W,angle,target,temp_C,clouds_percent'];
+  for(const r of state.logs){
+    rows.push(`${r.ts},${r.V},${r.I},${r.P},${r.angle},${r.target},${r.temp},${r.clouds}`);
+  }
+  const csv = rows.join('\\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'sst_logs.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- BLUETOOTH HANDLING (Web Bluetooth) ---------- */
+async function connectBT(){
+  if(!navigator.bluetooth){
+    alert('Web Bluetooth API not available in this browser. Running in SIMULATION mode.');
+    enableSimulation(true);
+    return;
+  }
+  try{
+    // Request device - filter or accept all; recommend setting filters for production devices
+    const device = await navigator.bluetooth.requestDevice({
+      // filters: [{services:[CONFIG.BT_SERVICE_UUID]}],
+      acceptAllDevices: true,
+      optionalServices: [CONFIG.BT_SERVICE_UUID]
+    });
+    state.device = device;
+    el('devInfo').textContent = `Paired: ${device.name || device.id}`;
+    // handle disconnect event
+    device.addEventListener('gattserverdisconnected', onBTDisconnect);
+    el('connStatus').textContent = 'Connecting...';
+    el('connDot').style.background = 'orange';
+    const server = await device.gatt.connect();
+    state.server = server;
+    // get service & characteristics
+    const service = await server.getPrimaryService(CONFIG.BT_SERVICE_UUID);
+    const telemetry = await service.getCharacteristic(CONFIG.BT_CHAR_TELEMETRY);
+    const command = await service.getCharacteristic(CONFIG.BT_CHAR_COMMAND);
+    state.telemetryChar = telemetry;
+    state.commandChar = command;
+    await telemetry.startNotifications();
+    telemetry.addEventListener('characteristicvaluechanged', handleTelemetryNotification);
+    state.connected = true;
+    state.simulate = false;
+    CONFIG.SIMULATION = false;
+    el('btnConnect').textContent = 'Disconnect';
+    el('connStatus').textContent = 'Connected';
+    el('connDot').style.background = '#6bffb8';
+    el('btMode').textContent = 'BLUETOOTH';
+    state.lastUpdate = Date.now();
+    saveSettings();
+    resetAutoTimer();
+  }catch(err){
+    console.error('BT connect failed', err);
+    el('connStatus').textContent = 'Disconnected';
+    el('connDot').style.background = 'grey';
+    // allow user to stay in simulation mode
+    if(confirm('Bluetooth pairing failed or was cancelled. Use simulation mode?')) enableSimulation(true);
+  }
+}
+
+function onBTDisconnect(e){
+  console.warn('Device disconnected', e);
+  state.connected = false;
+  el('btnConnect').textContent = 'Connect';
+  el('connStatus').textContent = 'Disconnected';
+  el('connDot').style.background = 'grey';
+  if(state.autoReconnect && state.device){
+    // attempt reconnect after a delay
+    setTimeout(async ()=>{
+      try{
+        el('connStatus').textContent = 'Reconnecting...';
+        await state.device.gatt.connect();
+        el('connStatus').textContent = 'Reconnected';
+        // re-init characteristics
+        const service = await state.device.gatt.getPrimaryService(CONFIG.BT_SERVICE_UUID);
+        state.telemetryChar = await service.getCharacteristic(CONFIG.BT_CHAR_TELEMETRY);
+        state.commandChar = await service.getCharacteristic(CONFIG.BT_CHAR_COMMAND);
+        await state.telemetryChar.startNotifications();
+        state.telemetryChar.addEventListener('characteristicvaluechanged', handleTelemetryNotification);
+        state.connected = true;
+        el('connDot').style.background = '#6bffb8';
+      }catch(err){
+        console.warn('Auto-reconnect failed', err);
+        el('connStatus').textContent = 'Disconnected';
+        el('connDot').style.background = 'grey';
+      }
+    }, 2000);
+  }
+}
+function disconnectBT(reason='User'){
+  if(state.device && state.device.gatt && state.device.gatt.connected){
+    state.device.gatt.disconnect();
+    state.connected = false;
+    el('btnConnect').textContent = 'Connect';
+    el('connStatus').textContent = 'Disconnected';
+    el('connDot').style.background = 'grey';
+    el('devInfo').textContent = `No device`;
+  }
+}
+
+/* Parse telemetry notifications from device */
+function handleTelemetryNotification(ev){
+  // expecting a simple CSV or binary format; we parse flexibly:
+  // example payload (utf8): "V:12.34,I:1.23,ang:87.5,target:90,temp:32,clouds:20"
+  try{
+    const value = ev.target.value;
+    // try to decode as UTF8 string
+    let text = '';
+    try {
+      const decoder = new TextDecoder('utf-8');
+      text = decoder.decode(value);
+    } catch(e){
+      // fallback binary parse (not implemented)
+      console.warn('binary telemetry not handled', e);
+      return;
+    }
+    // parse key:value pairs
+    const parts = text.split(/[,;|]/).map(s=>s.trim()).filter(Boolean);
+    const data = {};
+    for(const p of parts){
+      const [k,v] = p.split(':').map(s=>s.trim());
+      if(k && v!==undefined) data[k.toLowerCase()] = Number(v);
+    }
+    // construct telemetry
+    const V = data.v ?? data.voltage ?? null;
+    const I = data.i ?? data.current ?? null;
+    const angle = data.ang ?? data.angle ?? state.panelAngle;
+    const target = data.target ?? state.targetAngle;
+    const temp = data.temp ?? null;
+    const clouds = data.clouds ?? null;
+    processTelemetry({V,I,angle,target,temp,clouds});
+  }catch(e){ console.error('telemetry parsing error', e); }
+}
+
+/* Send command via write characteristic. Example JSON or simple text */
+async function sendCommand(obj){
+  if(state.connected && state.commandChar){
+    try{
+      let payload = '';
+      if(typeof obj === 'string') payload = obj;
+      else payload = typeof obj === 'object' ? JSON.stringify(obj) : String(obj);
+      const enc = new TextEncoder();
+      await state.commandChar.writeValue(enc.encode(payload));
+      console.log('cmd sent', payload);
+    }catch(e){
+      console.warn('sendCommand failed', e);
+    }
+  } else {
+    console.warn('Not connected, command not sent. Simulating locally');
+    // reflect local simulation
+    if(obj && obj.angle !== undefined) {
+      setManualTarget(obj.angle);
+    }
+  }
+}
+
+/* Convenience: sendAngleCommand(ang) */
+function sendAngleCommand(angle){
+  // packet: {cmd:'set_angle', angle:nn}
+  sendCommand({cmd:'set_angle', angle:Number(angle)});
+}
+
+/* ---------- SIMULATION ---------- */
+let simInterval = null;
+function startSimulationIfNeeded(){
+  // if user opted to SIMULATE (or no bluetooth), run a generator that emits telemetry every 1s
+  if(CONFIG.SIMULATION || state.simulate){
+    enableSimulation(true);
+  } else {
+    enableSimulation(false);
+  }
+}
+
+function enableSimulation(on){
+  state.simulate = on;
+  CONFIG.SIMULATION = on;
+  el('btMode').textContent = on ? 'SIMULATION' : 'BLUETOOTH';
+  if(on){
+    if(simInterval) clearInterval(simInterval);
+    simInterval = setInterval(()=> {
+      // generate realistic slowly-varying sensor data
+      const t = Date.now()/1000;
+      // simulate sunlight intensity (0..1000 W/m^2)
+      const dayCycle = Math.max(0, Math.sin((t/3600) * Math.PI)); // day cycle in hours
+      // clouds effect random
+      const clouds = Math.max(0, Math.min(100, 10 + 40*Math.random()));
+      const intensity = 600 * dayCycle * (1 - (clouds/100));
+      // panel angle -> power factor roughly cos of incidence
+      const sunAngle = (Math.sin(t/600) * 45) + 90; // simulate sun moving
+      const incidence = Math.cos((toRad(state.panelAngle - sunAngle)));
+      const irradiance = Math.max(0, intensity * incidence);
+      const panelArea = (200/1000) / 0.2; // fake
+      const efficiency = 0.18;
+      // compute power using irradiance and efficiency
+      const P = Math.max(0, irradiance * efficiency * (CONFIG.SIM_PANEL_AREA||1) * 1); // W
+      const V = 12 + Math.sin(t/80)*0.3 + (P/50); // rough V
+      const I = P / Math.max(0.1, V);
+      // battery voltage sim
+      const bat = Math.max(10.5,12 + Math.sin(t/200)*0.3);
+      // feed telemetry
+      processTelemetry({V:round(V,2), I:round(I,3), angle:state.panelAngle, target:state.targetAngle, temp:20+Math.sin(t/100)*3, clouds:Math.round(clouds)});
+    }, 1000);
+  }
+}
+function toRad(d){ return d*Math.PI/180; }
+function round(n,d=2){ return Math.round(n * Math.pow(10,d))/Math.pow(10,d); }
+
+/* ---------- TELEMETRY PROCESSING ---------- */
+function processTelemetry({V,I,angle,target,temp,clouds}){
+  // Update UI values
+  const P = V !== null && I !== null ? V*I : 0;
+  state.panelAngle = Number(angle ?? state.panelAngle);
+  state.targetAngle = Number(target ?? state.targetAngle);
+  state.lastUpdate = Date.now();
+
+  // update KPIs
+  el('kV').textContent = `${fmt(V ?? 0)} V`;
+  el('kI').textContent = `${fmt(I ?? 0)} A`;
+  el('kP').textContent = `${fmt(P)} W`;
+  // energy accumulation: sum of P over time (Wh)
+  // We'll accumulate per-second
+  const prev = state.logs.length>0 ? state.logs[state.logs.length-1] : null;
+  const prevEnergy = prev ? (prev.cumWh || 0) : 0;
+  const newWh = prevEnergy + ((P/3600) || 0); // W to Wh per second
+  el('kWh').textContent = `${fmt(newWh)} Wh`;
+  // update max power
+  if(P > state.maxPower) state.maxPower = P;
+  el('maxPower').textContent = `${fmt(state.maxPower)} W`;
+
+  // update angle display
+  el('panelAngle').textContent = `${fmt(state.panelAngle)}°`;
+  el('targetAngle').textContent = `${fmt(state.targetAngle)}°`;
+
+  // alerts: check servo overload and battery low (if provided)
+  checkSafety(I,V);
+
+  // push log every second (we receive ~1s)
+  const entry = {
+    ts: Date.now(),
+    V: Number(V ?? 0),
+    I: Number(I ?? 0),
+    P: Number(P ?? 0),
+    angle: Number(state.panelAngle ?? 0),
+    target: Number(state.targetAngle ?? 0),
+    temp: Number(temp ?? 0),
+    clouds: Number(clouds ?? 0),
+    cumWh: Number(newWh)
+  };
+  pushLog(entry);
+
+  // compute best angle if booster running
+  if(state.boosterRunning){
+    if(!state.bestAngle || entry.P > state.bestAngle.power){
+      state.bestAngle = {angle:entry.angle, power:entry.P, ts:entry.ts};
+      el('bestAngle').textContent = `${fmt(state.bestAngle.angle)}° (${fmt(state.bestAngle.power)} W)`;
+    }
+  }
+
+  // energy & cost calc update
+  updateCostEstimates();
+
+  // weather UI update
+  if(temp!==undefined) el('weatherTemp').textContent = `${fmt(temp)} °C`;
+  if(clouds!==undefined) el('weatherCloud').textContent = `${fmt(clouds)} %`;
+}
+
+/* ---------- SAFETY & ALERTS ---------- */
+function checkSafety(I,V){
+  const alerts = [];
+  if(I !== null && I > state.servoThreshold) alerts.push(`Servo overload: ${fmt(I)} A > ${state.servoThreshold} A — stopping motion`);
+  if(V !== null && V < state.batThreshold) alerts.push(`Battery low: ${fmt(V)} V < ${state.batThreshold} V — stopping motor`);
+  // night auto-park: based on low voltage or low intensity (if clouds high)
+  const last = state.logs.length ? state.logs[state.logs.length-1] : null;
+  if(last && last.P < 0.5) alerts.push(`Low power detected — entering sleep mode`);
+  el('alerts').innerHTML = alerts.map(a=>`<div>• ${a}</div>`).join('');
+  if(alerts.length && alerts[0].includes('Servo overload')) {
+    // send stop command
+    sendCommand({cmd:'stop', reason:'overload'});
+  }
+}
+
+/* ---------- AUTO MODE & MANUAL ---------- */
+function setMode(m){
+  state.mode = m;
+  el('autoConfig').style.display = m==='auto' ? 'block' : 'none';
+  el('manualConfig').style.display = m==='manual' ? 'block' : 'none';
+  el('uiMode').textContent = m[0].toUpperCase() + m.slice(1);
+  saveSettings();
+  resetAutoTimer();
+}
+
+function resetAutoTimer(){
+  if(state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; }
+  if(state.mode === 'auto'){
+    // run first immediately then every x seconds
+    doAutoScan();
+    state.autoTimer = setInterval(doAutoScan, state.autoInterval * 1000);
+  }
+}
+
+async function doAutoScan(){
+  // request current sensors (if BT) or use simulated sensors to compute optimal angle
+  let LDRleft = null, LDRright = null, lidar=null;
+  if(state.simulate){
+    // simulate left/right LDR difference
+    const base = 300 + Math.random()*50;
+    const diff = (Math.random()-0.5)*120;
+    LDRleft = base + diff;
+    LDRright = base - diff;
+  } else {
+    // read from device using command request protocol
+    // we'll send a 'read_ldr' and expect telemetry notification containing ldrl/ldrr
+    sendCommand({cmd:'read_ldr'});
+    // fallback to last values in logs if not available
+  }
+  // compute angle using simple differential method
+  const target = computeTargetAngleFromLDR(LDRleft, LDRright);
+  setTargetAngle(target);
+  // send command to hardware
+  sendAngleCommand(target);
+}
+
+/* simple differential LDR -> angle conversion: */
+function computeTargetAngleFromLDR(L,L2){
+  // L and L2 are raw LDR readings; if null, leave unchanged
+  const current = state.panelAngle || 90;
+  if(L==null || L2==null) return current;
+  // if left > right -> rotate left (decrease angle)
+  const diff = (L - L2);
+  // map diff to angle delta - scale down
+  const delta = Math.max(-15, Math.min(15, diff / 20));
+  let t = current + delta;
+  t = Math.max(0, Math.min(180, t));
+  return round(t,2);
+}
+
+function setTargetAngle(ang){
+  state.targetAngle = ang;
+  el('targetAngle').textContent = `${fmt(ang)}°`;
+}
+
+/* manual target from UI */
+function setManualTarget(ang){
+  setTargetAngle(ang);
+  // animate panel to target locally
+  animatePanelTo(ang);
+}
+
+/* ---------- PANEL ANIMATION (60fps) ---------- */
+let panelAnimReq = null;
+function animatePanelLoop(){
+  let last = performance.now();
+  function step(now){
+    const dt = Math.min(100, now - last);
+    last = now;
+    // smooth move towards target angle
+    const current = state.panelAngle;
+    const target = state.targetAngle;
+    const speed = 30; // degrees per second
+    if(Math.abs(target - current) > 0.01){
+      const dir = target > current ? 1 : -1;
+      const delta = dir * speed * (dt/1000);
+      // cap overshoot
+      if(Math.abs(delta) > Math.abs(target - current)) state.panelAngle = target;
+      else state.panelAngle = Number((current + delta).toFixed(3));
+      // update DOM transform
+      el('panel3d').style.transform = `rotateX(${0}deg) rotateY(${0}deg) rotateZ(${(state.panelAngle-90)}deg) translateZ(0)`;
+      el('panelAngle').textContent = `${fmt(state.panelAngle)}°`;
+    }
+    panelAnimReq = requestAnimationFrame(step);
+  }
+  panelAnimReq = requestAnimationFrame(step);
+}
+function animatePanelTo(ang){
+  state.targetAngle = ang;
+}
+
+/* ---------- CELLS VISUAL ---------- */
+function setupCells(){
+  const cells = el('cells');
+  cells.innerHTML = '';
+  for(let i=0;i<24;i++){
+    const s = document.createElement('span');
+    s.style.background = `linear-gradient(90deg, rgba(0,120,140,0.9), rgba(0,60,80,0.6))`;
+    cells.appendChild(s);
+  }
+}
+
+/* ---------- Graphing (Canvas) ---------- */
+const powerCanvas = el('powerCanvas');
+const pCtx = powerCanvas.getContext('2d');
+let paused=false;
+el('btnPause').addEventListener('click', ()=>{ paused = !paused; el('btnPause').textContent = paused ? 'Resume' : 'Pause'; });
+
+function drawLoop(){
+  // draw every second
+  setInterval(()=> {
+    if(!paused) drawGraph();
+    drawHistory(); // smaller draws
+    updatePanelGlow();
+  }, 1000);
+}
+
+function drawGraph(){
+  const rangeSec = Number(el('graphRange').value || 60);
+  // get entries in last rangeSec
+  const now = Date.now();
+  const entries = state.logs.filter(e => (now - e.ts) <= rangeSec*1000);
+  // clear canvas
+  pCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height);
+  // background grid
+  pCtx.fillStyle = '#041012';
+  pCtx.fillRect(0,0,powerCanvas.width,powerCanvas.height);
+  // axes
+  pCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+  pCtx.lineWidth = 1;
+  for(let i=0;i<5;i++){
+    pCtx.beginPath();
+    const y = i*(powerCanvas.height/4);
+    pCtx.moveTo(0,y); pCtx.lineTo(powerCanvas.width,y); pCtx.stroke();
+  }
+  // draw power line
+  const maxP = Math.max(1, ...entries.map(e=>e.P));
+  pCtx.beginPath();
+  for(let i=0;i<entries.length;i++){
+    const x = (i/(Math.max(1,entries.length-1))) * powerCanvas.width;
+    const y = powerCanvas.height - (entries[i].P / maxP) * (powerCanvas.height-10) - 5;
+    if(i===0) pCtx.moveTo(x,y); else pCtx.lineTo(x,y);
+  }
+  // neon stroke
+  const grad = pCtx.createLinearGradient(0,0,powerCanvas.width,0);
+  grad.addColorStop(0, '#00f5ff'); grad.addColorStop(1, '#6bffb8');
+  pCtx.strokeStyle = grad;
+  pCtx.lineWidth = 2.5;
+  pCtx.stroke();
+  // fill under curve softly
+  pCtx.lineTo(powerCanvas.width,powerCanvas.height); pCtx.lineTo(0,powerCanvas.height); pCtx.closePath();
+  pCtx.fillStyle = 'rgba(0,245,255,0.06)';
+  pCtx.fill();
+}
+
+const histCanvas = el('histCanvas');
+const hCtx = histCanvas.getContext('2d');
+function showHistory(){
+  const seconds = Number(el('historyRange').value || 3600);
+  drawHistory(seconds);
+}
+function drawHistory(rangeSec=Number(el('historyRange').value || 3600)){
+  const now = Date.now();
+  const entries = state.logs.filter(e => (now - e.ts) <= rangeSec*1000);
+  hCtx.clearRect(0,0,histCanvas.width,histCanvas.height);
+  hCtx.fillStyle = '#02181d';
+  hCtx.fillRect(0,0,histCanvas.width,histCanvas.height);
+
+  // aggregate per bucket (e.g., per minute for long ranges)
+  const buckets = Math.min(200, Math.max(30, Math.floor(histCanvas.width/6)));
+  const bucketSize = Math.max(1, Math.floor(rangeSec / buckets));
+  const agg = new Array(buckets).fill(0);
+  for(const e of entries){
+    const idx = Math.min(buckets-1, Math.floor(((now - e.ts)/1000)/bucketSize));
+    agg[buckets-1 - idx] += e.P; // reverse time order
+  }
+  // draw bars
+  const max = Math.max(1, ...agg);
+  for(let i=0;i<buckets;i++){
+    const x = (i/buckets)*histCanvas.width;
+    const h = (agg[i]/max) * (histCanvas.height - 20);
+    hCtx.fillStyle = 'rgba(107,255,184,0.18)';
+    hCtx.fillRect(x, histCanvas.height - h, (histCanvas.width/buckets)-2, h);
+  }
+}
+
+/* ---------- PANEL GLOW based on power ---------- */
+function updatePanelGlow(){
+  const last = state.logs.length ? state.logs[state.logs.length-1] : null;
+  const p = last ? last.P : 0;
+  const glow = Math.min(1, p/Math.max(1,state.maxPower||1));
+  // apply box shadow intensity to panel
+  el('panel3d').style.boxShadow = `0 12px 40px rgba(0,245,255,${0.06 + glow*0.25})`;
+}
+
+/* ---------- AUTO EFFICIENCY BOOSTER ---------- */
+let boostTimer = null;
+async function startBooster(){
+  if(state.boosterRunning) return;
+  state.boosterRunning = true;
+  el('btnStartBoost').disabled = true;
+  el('btnStopBoost').disabled = false;
+  // simple hill-climb: small sweeps around current angle to find max P
+  boostTimer = setInterval(async ()=>{
+    // sample at three angles: current, +delta, -delta
+    const base = state.panelAngle;
+    const delta = 4; // degrees
+    const angles = [base, Math.max(0,base-delta), Math.min(180,base+delta)];
+    let best = {angle: base, power: -Infinity};
+    for(const a of angles){
+      // send transient angle
+      sendAngleCommand(a);
+      // wait 1s to stabilize
+      await sleep(900);
+      const latest = state.logs[state.logs.length-1];
+      const pow = latest ? latest.P : 0;
+      if(pow > best.power){
+        best = {angle:a,power:pow};
+      }
+    }
+    // set to best
+    setTargetAngle(best.angle);
+    sendAngleCommand(best.angle);
+    // log best
+    state.bestAngle = {angle:best.angle,power:best.power,ts:Date.now()};
+    el('bestAngle').textContent = `${fmt(best.angle)}° (${fmt(best.power)} W)`;
+  }, 8000); // every 8s a sweep
+}
+function stopBooster(){
+  state.boosterRunning = false;
+  if(boostTimer) { clearInterval(boostTimer); boostTimer = null; }
+  el('btnStartBoost').disabled = false;
+  el('btnStopBoost').disabled = true;
+}
+
+/* ---------- WEATHER API ---------- */
+async function fetchWeather(query='auto'){
+  // if API key missing, fallback to simulation
+  if(!CONFIG.WEATHER_API_KEY || CONFIG.WEATHER_API_KEY === 'YOUR_OPENWEATHERMAP_API_KEY'){
+    // simulated
+    const clouds = Math.round(10 + Math.random()*60);
+    const intensity = Math.round(400 * (1 - clouds/100));
+    const temp = 22 + Math.round(Math.random()*8);
+    el('weatherIntensity').textContent = `${intensity} W/m² (sim)`;
+    el('weatherCloud').textContent = `${clouds} % (sim)`;
+    el('weatherTemp').textContent = `${temp} °C (sim)`;
+    return {intensity, clouds, temp};
+  }
+  try{
+    let url = CONFIG.WEATHER_ENDPOINT + '?appid=' + CONFIG.WEATHER_API_KEY + '&units=metric';
+    if(query === 'auto' || query.trim()==='') {
+      // use IP-based geo? For privacy, ask user. We'll fetch default city 'Delhi' as fallback.
+      url += '&q=Delhi';
+    } else {
+      if(query.includes(',')) {
+        // lat,lon
+        url += '&lat=' + query.split(',')[0] + '&lon=' + query.split(',')[1];
+      } else {
+        url += '&q=' + encodeURIComponent(query);
+      }
+    }
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('Weather fetch failed');
+    const j = await r.json();
+    const clouds = j.clouds?.all ?? 0;
+    const temp = j.main?.temp ?? 0;
+    // approximate intensity from clear sky model: peak 1000 W/m2 scaled by cloudiness
+    const intensity = Math.round(1000 * (1 - clouds/100));
+    el('weatherIntensity').textContent = `${intensity} W/m²`;
+    el('weatherCloud').textContent = `${clouds} %`;
+    el('weatherTemp').textContent = `${temp} °C`;
+    return {intensity, clouds, temp};
+  }catch(e){
+    console.warn('Weather fetch failed', e);
+    return fetchWeather('sim');
+  }
+}
+
+/* ---------- COST & ENERGY ---------- */
+function updateCostEstimates(){
+  // daily energy: use cumulative Wh from last 24 hours, approximate
+  const now = Date.now();
+  const dayEntries = state.logs.filter(e => (now - e.ts) <= 86400*1000);
+  const totalWh = (dayEntries.length ? (dayEntries[dayEntries.length-1].cumWh - (dayEntries[0].cumWh || 0)) : 0);
+  // update display
+  el('dailyEnergy').textContent = `${fmt(totalWh)} Wh`;
+  const rate = Number(el('rate').value || 8);
+  const monthly = (totalWh/1000) * 30 * rate;
+  const annual = (totalWh/1000) * 365 * rate;
+  el('monthlySavings').textContent = `₹${fmt(monthly)}`;
+  el('annualSavings').textContent = `₹${fmt(annual)}`;
+  // payback: assume panel cost (user must input or it's fixed)
+  const cap = Number(el('panelCap').value || 200); // W
+  const assumedCost = cap * 1.5; // example ₹ per W
+  const years = annual>0 ? (assumedCost / annual) : '—';
+  el('payback').textContent = (years==='—'? '—' : fmt(years));
+  // CO2 avoided: using 0.7 kg CO2 per kWh (typical grid)
+  const co2 = ((totalWh/1000) * 365) * 0.7;
+  el('co2').textContent = `${fmt(co2)}`;
+}
+
+/* ---------- UTIL ---------- */
+function sleep(ms){ return new Promise(res=>setTimeout(res,ms)); }
+
+/* ---------- GRAPH VIEW CONTROL ---------- */
+function resetGraphView(){
+  // rescale, reset max power
+  state.maxPower = 0;
+  drawGraph();
+}
+
+/* ---------- HISTORY UI ---------- */
+function showHistory(){
+  const range = Number(el('historyRange').value);
+  drawHistory(range);
+}
+
+/* ---------- MISC ---------- */
+function round2(n){ return Math.round(n*100)/100; }
+
+/* ---------- INITIAL small helpers ---------- */
+// set some initial UI text
+el('connStatus').textContent = 'Disconnected';
+el('btnStopBoost').disabled = true;
+
+/* init simulation toggle by adding a control to sidebar (not visible maybe) */
+(function addQuickSimToggle(){
+  const b = document.createElement('button');
+  b.className='btn'; b.textContent='SIMULATE';
+  b.style.marginTop='8px';
+  b.onclick = ()=>{ enableSimulation(!state.simulate); el('btMode').textContent = state.simulate?'SIMULATION':'BLUETOOTH'; saveSettings(); };
+  document.querySelector('.controls').appendChild(b);
+})();
+
+/* End of script */
+</script>
+</body>
+</html>
